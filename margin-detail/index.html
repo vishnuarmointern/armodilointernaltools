@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<title>Margin Detail</title>
+<script>try { var t = localStorage.getItem('md_theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f1ea; --paper: #fbfaf6; --ink: #1d1b16; --ink-2: #4a463d; --muted: #7c766a; --faint: #a8a294;
+    --line: #e2ddd1; --line-2: #ece8de; --row: #f6f3ec; --hover: #efebe1;
+    --accent: #1f5d4c; --accent-ink: #174a3c; --accent-soft: #e3eee9; --on-accent: #fbfaf6;
+    --bar: #2f7a64; --bar-track: #ebe6da; --warn: #9a5b12; --warn-soft: #fbf0de; --err: #a8322a; --err-soft: #f8e4e1;
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --shadow: 0 1px 0 rgba(29,27,22,.04), 0 8px 24px -12px rgba(29,27,22,.12);
+    --r: 12px; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #14130f; --paper: #1c1a16; --ink: #ede8dc; --ink-2: #cfc8b8; --muted: #9a937f; --faint: #6f6959;
+      --line: #2f2c25; --line-2: #26241e; --row: #211f1a; --hover: #26241e;
+      --accent: #7cc3ab; --accent-ink: #9fd6c2; --accent-soft: #1c2e28; --on-accent: #14130f;
+      --bar: #5fae94; --bar-track: #2a2822; --warn: #e3a95a; --warn-soft: #2e2416; --err: #f08a80; --err-soft: #35201d;
+      --shadow: 0 0 0 1px rgba(255,255,255,.02); color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --bg: #14130f; --paper: #1c1a16; --ink: #ede8dc; --ink-2: #cfc8b8; --muted: #9a937f; --faint: #6f6959;
+    --line: #2f2c25; --line-2: #26241e; --row: #211f1a; --hover: #26241e;
+    --accent: #7cc3ab; --accent-ink: #9fd6c2; --accent-soft: #1c2e28; --on-accent: #14130f;
+    --bar: #5fae94; --bar-track: #2a2822; --warn: #e3a95a; --warn-soft: #2e2416; --err: #f08a80; --err-soft: #35201d;
+    --shadow: 0 0 0 1px rgba(255,255,255,.02); color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.45;
+               -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
+  .hidden { display: none !important; }
+  button, select, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- Login (normally hidden: the home page signs in for every tool) ---------- */
+  #login { min-height: 80vh; display: grid; place-items: center; padding: 32px; }
+  #login form { width: 100%; max-width: 340px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 28px; box-shadow: var(--shadow); }
+  #login h2 { font-family: var(--serif); font-weight: 500; font-size: 26px; margin: 0 0 4px; }
+  #login .sub { color: var(--muted); margin: 0 0 18px; }
+  label.f { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); margin: 14px 0 6px; }
+  input.t { width: 100%; height: 42px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: var(--bg); }
+  input.t:focus { outline: none; border-color: var(--accent); }
+  .err { color: var(--err); font-size: 13px; min-height: 18px; margin: 10px 0 0; }
+
+  /* ---------- Buttons ---------- */
+  .b { height: 36px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--line); background: var(--paper); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+       font-weight: 500; white-space: nowrap; transition: background .15s, border-color .15s; }
+  .b:hover { background: var(--hover); }
+  .b.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .b.wide { width: 100%; justify-content: center; height: 42px; margin-top: 20px; }
+  .b.icon { width: 36px; padding: 0; justify-content: center; }
+  .b:disabled { opacity: .55; cursor: default; }
+  #refreshBtn.spin svg { animation: spin .9s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
+  .sun { display: none; } .is-dark .sun { display: block; } .is-dark .moon { display: none; }
+
+  /* ---------- App shell ---------- */
+  header.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
+  .top-in { max-width: 1180px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 14px; }
+  .mark { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; flex: none; }
+  .brand b { font-family: var(--serif); font-weight: 600; font-size: 17px; letter-spacing: -.01em; }
+  .brand .sync { color: var(--muted); font-size: 12px; }
+  .grow { flex: 1; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 80px; }
+
+  /* ---------- Controls ---------- */
+  .controls { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 18px 20px; }
+  .controls h1 { font-family: var(--serif); font-weight: 500; font-size: 28px; letter-spacing: -.015em; margin: 0 0 2px; }
+  .controls .sub { color: var(--muted); margin: 0 0 16px; max-width: 70ch; }
+  .crow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .crow + .crow { margin-top: 12px; }
+  .chip { border: 1px solid var(--line); background: transparent; border-radius: 99px; padding: 5px 12px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; }
+  .chip:hover { border-color: var(--accent); color: var(--accent-ink); }
+  .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); font-weight: 600; }
+  .lbl { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  select.s { height: 36px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); padding: 0 30px 0 12px; cursor: pointer; appearance: none;
+             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%237c766a' stroke-width='1.6'/%3E%3C/svg%3E");
+             background-repeat: no-repeat; background-position: right 11px center; }
+  .search { position: relative; flex: 1 1 280px; max-width: 440px; }
+  .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--faint); }
+  .search input { width: 100%; height: 38px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); padding: 0 12px 0 36px; }
+  .search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+
+  /* ---------- Stats ---------- */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: var(--r); background: var(--paper); box-shadow: var(--shadow); margin: 18px 0 14px; }
+  .stat { padding: 14px 18px; border-left: 1px solid var(--line-2); min-width: 0; }
+  .stat:first-child { border-left: 0; }
+  .stat .k { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .stat .v { font-family: var(--serif); font-size: 26px; font-weight: 500; letter-spacing: -.01em; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .stat .h { font-size: 12px; color: var(--muted); }
+  .note { color: var(--warn); background: var(--warn-soft); border-radius: 9px; padding: 8px 12px; font-size: 13px; margin: 0 0 14px; }
+
+  .bar-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 10px; }
+  .bar-head h2 { font-family: var(--serif); font-weight: 500; font-size: 20px; margin: 0; }
+  .bar-head .meta { color: var(--muted); font-size: 13px; }
+  .bar-head .tools { margin-left: auto; display: flex; gap: 6px; }
+  .crumbs { color: var(--muted); font-size: 12.5px; }
+  .crumbs b { color: var(--ink-2); font-weight: 600; }
+
+  /* ---------- Tree table ---------- */
+  .wrap { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); overflow: auto; max-height: calc(100vh - 140px); }
+  table.tree { width: 100%; border-collapse: collapse; min-width: 860px; }
+  .tree th, .tree td { padding: 9px 14px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tree th:first-child, .tree td:first-child { text-align: left; }
+  .tree thead th { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line);
+                   background: var(--paper); position: sticky; top: 0; z-index: 2; }
+  .tree tbody td { border-bottom: 1px solid var(--line-2); }
+  .tree tbody tr:hover > td { background: var(--hover); }
+  .tree td.nm { padding: 0; width: 38%; }
+  .exp { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 14px; cursor: pointer; min-width: 0; }
+  .exp:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .exp .chev { width: 14px; height: 14px; flex: none; color: var(--muted); transition: transform .15s; }
+  .exp[aria-expanded="true"] .chev { transform: rotate(90deg); color: var(--accent-ink); }
+  .exp .t { overflow: hidden; text-overflow: ellipsis; }
+  .exp small { color: var(--muted); font-weight: 400; margin-left: 2px; overflow: hidden; text-overflow: ellipsis; }
+  .lv { font-size: 9.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border-radius: 5px; padding: 2px 5px; flex: none; }
+  tr.l0 > td { background: var(--paper); }
+  tr.l0 .exp { font-weight: 700; font-size: 14.5px; }
+  tr.l0 .lv { background: var(--accent); color: var(--on-accent); }
+  tr.l1 .exp { padding-left: 34px; font-weight: 600; }
+  tr.l1 .lv { background: var(--accent-soft); color: var(--accent-ink); }
+  tr.l2 .exp { padding-left: 56px; font-weight: 500; }
+  tr.l2 > td { background: var(--row); }
+  tr.l3 .exp { padding-left: 78px; font-weight: 500; color: var(--ink-2); }
+  tr.l3 > td { background: var(--row); font-size: 13px; }
+  tr.open.l0 > td { background: var(--accent-soft); }
+  .tree td.mg-neg { color: var(--err); }
+  td.mp { width: 170px; }
+  .mpw { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
+  .mpw b { min-width: 56px; text-align: right; font-weight: 600; }
+  .bar { width: 80px; height: 7px; border-radius: 99px; background: var(--bar-track); overflow: hidden; flex: none; }
+  .bar i { display: block; height: 100%; background: var(--bar); border-radius: 99px; }
+  .bar.neg i { background: var(--err); }
+  .tag { font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-radius: 5px; padding: 1px 6px; margin-left: 6px; flex: none; }
+  .tag.warn { color: var(--warn); background: var(--warn-soft); }
+  .tag.err { color: var(--err); background: var(--err-soft); }
+  .tag.cur { color: var(--muted); background: var(--bar-track); }
+  .tree tfoot td { background: var(--paper); border-top: 2px solid var(--ink); font-weight: 700; padding-top: 12px; padding-bottom: 12px; position: sticky; bottom: 0; }
+  .tree tfoot td:first-child { font-family: var(--serif); font-size: 16px; font-weight: 600; }
+
+  /* Components under one sold item */
+  tr.det > td { padding: 2px 14px 14px 78px; background: var(--row); text-align: left; white-space: normal; }
+  @media (max-width: 1100px) { tr.det > td { padding-left: 24px; } }
+  .comp { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+  table.ctab { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .ctab th, .ctab td { padding: 7px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line-2); }
+  .ctab th { font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--accent-soft); }
+  .ctab .r { text-align: right; font-variant-numeric: tabular-nums; }
+  .ctab td.d { white-space: normal; color: var(--ink-2); min-width: 180px; }
+  .ctab tr.self td { font-weight: 600; }
+  .ctab tr.sum td { font-weight: 700; border-bottom: 0; border-top: 1px solid var(--line); }
+  .ctab .ind { display: inline-block; color: var(--faint); }
+  .ctab td.zero { color: var(--faint); }
+
+  .placeholder { text-align: center; color: var(--muted); padding: 60px 20px; border: 1px dashed var(--line); border-radius: var(--r); background: var(--paper); }
+  .skeleton { height: 42px; border-radius: 8px; margin: 8px; background: linear-gradient(90deg, var(--row), var(--hover), var(--row)); background-size: 200% 100%; animation: sk 1.2s infinite linear; }
+  @keyframes sk { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  .foot { color: var(--muted); font-size: 12.5px; margin: 14px 2px 0; max-width: 90ch; }
+
+  @media (max-width: 760px) {
+    .top-in, main { padding-left: 14px; padding-right: 14px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(3) { border-left: 0; } .stat:nth-child(n+3) { border-top: 1px solid var(--line-2); }
+    tr.det > td { padding-left: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .exp .chev { transition: none; } .skeleton { animation: none; } }
+  @media print {
+    html, body { background: #fff !important; font-size: 10.5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    header.top, .controls, .bar-head .tools, .exp .chev { display: none !important; }
+    main { max-width: none; padding: 0; }
+    .wrap { overflow: visible; max-height: none; box-shadow: none; }
+    .tree thead th, .tree tfoot td { position: static; }
+    table.tree { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<script src="../nav.js"></script>
+
+<!-- ============ Login (hidden; the home page signs in) ============ -->
+<section id="login" class="hidden">
+  <form id="loginForm" autocomplete="on">
+    <h2>Sign in</h2>
+    <p class="sub">Margin Detail</p>
+    <label class="f" for="u">Username</label>
+    <input class="t" id="u" name="username" autocomplete="username" required>
+    <label class="f" for="p">Password</label>
+    <input class="t" id="p" name="password" type="password" autocomplete="current-password" required>
+    <button class="b primary wide" id="loginBtn" type="submit">Sign in</button>
+    <p class="err" id="loginErr" role="alert"></p>
+  </form>
+</section>
+
+<!-- ============ App ============ -->
+<section id="app" class="hidden">
+  <header class="top">
+    <div class="top-in">
+      <span class="mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>
+      </span>
+      <div class="brand"><b>Margin Detail</b><div class="sync" id="sync">Connecting…</div></div>
+      <div class="grow"></div>
+      <button class="b icon" id="refreshBtn" type="button" title="Reload the latest data from the sheet" aria-label="Refresh data">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+      <button class="b icon" id="themeBtn" type="button" title="Switch theme" aria-label="Switch theme">
+        <svg class="moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="b icon" id="logoutBtn" type="button" title="Sign out" aria-label="Sign out">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="controls" aria-labelledby="title">
+      <h1 id="title">Margin by product</h1>
+      <p class="sub">Open a product code to see its part numbers, a part number to see its months, and a month to see each invoice.
+        Open an invoice line to see the components that make up its cost.</p>
+      <div class="crow" role="group" aria-label="Period">
+        <span class="lbl">Period</span>
+        <button class="chip" type="button" data-p="last12">Last 12 months</button>
+        <button class="chip" type="button" data-p="ytd">This year</button>
+        <button class="chip" type="button" data-p="lasty">Last year</button>
+        <button class="chip" type="button" data-p="all">All time</button>
+        <span class="grow"></span>
+        <select class="s" id="fromSel" aria-label="From month"></select>
+        <span class="lbl" aria-hidden="true">to</span>
+        <select class="s" id="toSel" aria-label="To month"></select>
+      </div>
+      <div class="crow">
+        <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Part number, description, product code or invoice" aria-label="Search" autocomplete="off" spellcheck="false"></label>
+        <span class="lbl">Sort</span>
+        <select class="s" id="sortSel" aria-label="Sort by">
+          <option value="rev">Highest revenue</option>
+          <option value="cost">Highest cost</option>
+          <option value="mg">Highest margin ($)</option>
+          <option value="mpLow">Lowest margin (%)</option>
+          <option value="mpHigh">Highest margin (%)</option>
+          <option value="name">Name (A–Z)</option>
+        </select>
+      </div>
+    </section>
+
+    <div id="result"><div class="wrap" style="margin-top:18px"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div></div>
+  </main>
+</section>
+
+<script>
+(() => {
+  // ====== CONFIG ======
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzAESqIkEuA_7mKo-yLjvbqTReo3KC6XOUKJ5FDmX3rrgXXtWpJg8rdM734kwkIHavN/exec';
+  // ====================
+
+  const $ = id => document.getElementById(id);
+  const store = {
+    get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} },
+    del: k => { try { sessionStorage.removeItem(k); } catch (e) {} }
+  };
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const pad2 = n => String(n).padStart(2, '0');
+  const ymOf = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+  const addM = (ym, n) => { const [y, m] = ym.split('-').map(Number); return ymOf(new Date(y, m - 1 + n, 1)); };
+  const monthLabel = ym => { if (!ym) return 'No date'; const [y, m] = ym.split('-').map(Number); return MONTHS[m - 1] + ' ' + y; };
+  const shortDate = d => { if (!d) return ''; const [y, m, dd] = d.split('-').map(Number); return MONTHS[m - 1].slice(0, 3) + ' ' + dd + ', ' + y; };
+  const money = (v, dp = 2) => (v < 0 ? '−' : '') + '$' + Math.abs(v).toLocaleString('en-CA', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+  const qtyFmt = v => Number(v).toLocaleString('en-CA', { maximumFractionDigits: 2 });
+  const intFmt = v => Number(v).toLocaleString('en-CA');
+  const pctOf = n => n.rev > 0 ? (n.rev - n.cost) / n.rev * 100 : null;
+  const pctFmt = p => p == null ? '—' : p.toLocaleString('en-CA', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+  const CHEV = '<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>';
+
+  let token = store.get('md_token');
+  let D = null, compsOf = [], yms = [];
+  let period = store.get('md_period') || 'last12', custom = null;
+  let q = '', sort = store.get('md_sort') || 'rev';
+  let tree = null, totals = null;
+  const open = new Set();
+
+  // ---------- Server ----------
+  async function api(payload) {
+    // text/plain avoids a CORS preflight, which Apps Script doesn't support.
+    const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload), redirect: 'follow', cache: 'no-store', credentials: 'omit' });
+    if (!res.ok) throw new Error('Network error ' + res.status);
+    const text = await res.text();
+    let r;
+    try { r = JSON.parse(text); }
+    catch (e) {
+      const m = text.match(/Script function not found: (\w+)/);
+      throw new Error(m ? 'The Apps Script deployment is not running the Margin Detail code yet (no ' + m[1] + '). Paste margin-detail/apps-script/Code.gs into it, then Deploy → Manage deployments → edit → Version: New version → Deploy.'
+                        : 'The server replied with something other than the Margin Detail script. Check the Apps Script deployment.');
+    }
+    if (r && (r.auth === false || r.error === 'auth')) { showLogin(); throw new Error('auth'); }
+    return r;
+  }
+
+  async function load() {
+    $('refreshBtn').classList.add('spin'); $('sync').textContent = D ? 'Loading the latest data…' : 'Loading data…';
+    try {
+      const r = await api({ action: 'all', token });
+      if (!r || !r.ok) throw new Error((r && (r.message || r.error)) || 'Could not load the data.');
+      prepare(r);
+      const t = r.generated ? new Date(r.generated) : new Date();
+      $('sync').textContent = intFmt(r.lines || 0) + ' sheet lines · data as of ' + t.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      update();
+    } catch (err) {
+      if (err.message === 'auth') return;
+      $('sync').textContent = 'Could not load the data';
+      if (!D) $('result').innerHTML = '<div class="placeholder" style="margin-top:18px">' + esc(err.message) + '</div>';
+    } finally { $('refreshBtn').classList.remove('spin'); }
+  }
+
+  function prepare(r) {
+    D = r;
+    compsOf = D.items.map(() => []);
+    D.comps.forEach((c, i) => { if (compsOf[c[0]]) compsOf[c[0]].push(i); });
+    compsOf.forEach(list => list.sort((a, b) => Number(D.comps[a][1]) - Number(D.comps[b][1])));
+    const set = new Set(); D.items.forEach(it => { if (it[1]) set.add(it[1].slice(0, 7)); });
+    const sorted = [...set].sort();
+    yms = [];
+    if (sorted.length) { let m = sorted[0]; const last = sorted[sorted.length - 1] > ymOf(new Date()) ? sorted[sorted.length - 1] : ymOf(new Date());
+      while (m <= last && yms.length < 600) { yms.push(m); m = addM(m, 1); } }
+    const opts = yms.slice().reverse().map(m => `<option value="${m}">${esc(monthLabel(m))}</option>`).join('');
+    $('fromSel').innerHTML = opts; $('toSel').innerHTML = opts;
+  }
+
+  // ---------- Period ----------
+  function range() {
+    const cur = ymOf(new Date()), y = new Date().getFullYear();
+    if (period === 'custom' && custom) return custom;
+    if (period === 'ytd') return [y + '-01', cur];
+    if (period === 'lasty') return [(y - 1) + '-01', (y - 1) + '-12'];
+    if (period === 'all') return [yms[0] || '0000-00', yms[yms.length - 1] || '9999-99'];
+    return [addM(cur, -11), cur];
+  }
+  function syncPeriodUI() {
+    document.querySelectorAll('.chip[data-p]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.p === period)));
+    const [f, t] = range();
+    const clamp = v => yms.includes(v) ? v : (v < yms[0] ? yms[0] : yms[yms.length - 1]);
+    if (yms.length) { $('fromSel').value = clamp(f); $('toSel').value = clamp(t); }
+  }
+  document.querySelectorAll('.chip[data-p]').forEach(c => c.addEventListener('click', () => {
+    period = c.dataset.p; store.set('md_period', period); update();
+  }));
+  ['fromSel', 'toSel'].forEach(id => $(id).addEventListener('change', () => {
+    let f = $('fromSel').value, t = $('toSel').value; if (f > t) [f, t] = [t, f];
+    period = 'custom'; custom = [f, t]; store.set('md_period', 'last12'); update();
+  }));
+  let qTimer = null;
+  $('q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(() => { q = $('q').value; update(); }, 160); });
+  $('sortSel').value = sort;
+  $('sortSel').addEventListener('change', () => { sort = $('sortSel').value; store.set('md_sort', sort); render(); });
+
+  // ---------- Build the tree: product code → part number → month → invoice line ----------
+  const node = (key, extra) => Object.assign({ key, rev: 0, cost: 0, qty: 0, n: 0, invs: new Set(), kids: new Map() }, extra);
+  function add(n, it) { n.rev += it[6]; n.cost += it[7]; n.qty += it[5]; n.n++; n.invs.add(it[0]); }
+
+  function matches(it, i, ql) {
+    const part = D.parts[it[4]];
+    if (String(it[0]).toLowerCase() === ql) return true;
+    if ((part[0] + ' ' + part[1] + ' ' + D.codes[it[3]]).toLowerCase().includes(ql)) return true;
+    return compsOf[i].some(ci => D.parts[D.comps[ci][4]][0].toLowerCase().includes(ql));
+  }
+
+  function build() {
+    const [f, t] = range(), ql = q.trim().toLowerCase();
+    tree = new Map(); totals = node('all', { noCost: 0, noCharge: 0 });
+    D.items.forEach((it, i) => {
+      const ym = it[1] ? it[1].slice(0, 7) : '';
+      if (ym ? (ym < f || ym > t) : period !== 'all') return;
+      if (ql && !matches(it, i, ql)) return;
+      const cKey = 'c' + it[3], pKey = cKey + '|' + it[4], mKey = pKey + '|' + ym;
+      let c = tree.get(cKey); if (!c) tree.set(cKey, c = node(cKey, { label: D.codes[it[3]] }));
+      let p = c.kids.get(pKey); if (!p) c.kids.set(pKey, p = node(pKey, { label: D.parts[it[4]][0], sub: D.parts[it[4]][1] }));
+      let m = p.kids.get(mKey); if (!m) p.kids.set(mKey, m = node(mKey, { label: monthLabel(ym), ym, items: [] }));
+      add(totals, it); add(c, it); add(p, it); add(m, it); m.items.push(i);
+      if (it[6] > 0 && it[7] === 0) totals.noCost++;
+      if (it[6] === 0 && it[7] > 0) totals.noCharge++;
+    });
+  }
+
+  const SORTS = {
+    rev: (a, b) => b.rev - a.rev,
+    cost: (a, b) => b.cost - a.cost,
+    mg: (a, b) => (b.rev - b.cost) - (a.rev - a.cost),
+    mpLow: (a, b) => (pctOf(a) ?? Infinity) - (pctOf(b) ?? Infinity),
+    mpHigh: (a, b) => (pctOf(b) ?? -Infinity) - (pctOf(a) ?? -Infinity),
+    name: (a, b) => String(a.label).localeCompare(String(b.label), undefined, { numeric: true })
+  };
+  const sorted = map => [...map.values()].sort(SORTS[sort] || SORTS.rev);
+
+  // ---------- Render ----------
+  function update() {
+    if (!D) return;
+    syncPeriodUI(); build();
+    if (q.trim() && tree.size <= 6) tree.forEach(c => { open.add(c.key); if (c.kids.size <= 4) c.kids.forEach(p => open.add(p.key)); });
+    render();
+  }
+
+  function cells(n, invCol) {
+    const mg = n.rev - n.cost, p = pctOf(n), w = p == null ? 0 : Math.min(100, Math.abs(p));
+    return `<td>${invCol}</td><td>${qtyFmt(n.qty)}</td><td>${money(n.rev)}</td><td>${money(n.cost)}</td>` +
+      `<td class="${mg < 0 ? 'mg-neg' : ''}">${money(mg)}</td>` +
+      `<td class="mp${p != null && p < 0 ? ' mg-neg' : ''}"><div class="mpw"><b>${pctFmt(p)}</b><span class="bar${p != null && p < 0 ? ' neg' : ''}"><i style="width:${w.toFixed(1)}%"></i></span></div></td>`;
+  }
+  function row(level, key, inner, n, invCol) {
+    const isOpen = open.has(key);
+    return `<tr class="l${level}${isOpen ? ' open' : ''}"><td class="nm"><button class="exp" type="button" data-k="${esc(key)}" aria-expanded="${isOpen}">${CHEV}${inner}</button></td>${cells(n, invCol)}</tr>`;
+  }
+
+  function render() {
+    if (!tree) return;
+    const [f, t] = range();
+    const mg = totals.rev - totals.cost, p = pctOf(totals);
+    const periodTxt = period === 'all' ? 'All time' : monthLabel(f) + (f === t ? '' : ' – ' + monthLabel(t));
+    let h = `<div class="stats">
+      <div class="stat"><div class="k">Revenue</div><div class="v">${money(totals.rev, 0)}</div><div class="h">${esc(periodTxt)}</div></div>
+      <div class="stat"><div class="k">Total cost</div><div class="v">${money(totals.cost, 0)}</div><div class="h">Items plus all components</div></div>
+      <div class="stat"><div class="k">Gross margin</div><div class="v">${money(mg, 0)}</div><div class="h">Revenue minus cost</div></div>
+      <div class="stat"><div class="k">Margin</div><div class="v">${pctFmt(p)}</div><div class="h">${intFmt(totals.invs.size)} invoices · ${intFmt(totals.n)} lines sold</div></div>
+    </div>`;
+    const notes = [];
+    if (totals.noCost) notes.push(intFmt(totals.noCost) + ' sold line' + (totals.noCost === 1 ? ' has' : 's have') + ' revenue but no cost recorded, so they show a 100% margin (tagged <b>no cost</b>).');
+    if (totals.noCharge) notes.push(intFmt(totals.noCharge) + ' line' + (totals.noCharge === 1 ? ' was' : 's were') + ' shipped at no charge but carry cost (tagged <b>no charge</b>).');
+    if (notes.length) h += `<div class="note">${notes.join(' ')}</div>`;
+
+    h += `<div class="bar-head"><h2>By product code</h2><span class="meta">${intFmt(tree.size)} product code${tree.size === 1 ? '' : 's'}${q.trim() ? ' matching “' + esc(q.trim()) + '”' : ''}</span>
+      <div class="tools"><button class="b" id="collapseBtn" type="button">Collapse all</button><button class="b" id="csvBtn" type="button">Download CSV</button></div></div>`;
+
+    if (!tree.size) {
+      $('result').innerHTML = h + `<div class="placeholder">No invoice lines in this period${q.trim() ? ' match your search' : ''}.</div>`;
+      wireTools(); return;
+    }
+
+    const rows = [];
+    sorted(tree).forEach(c => {
+      rows.push(row(0, c.key, `<span class="lv">Code</span><span class="t">${esc(c.label)}</span><small>${intFmt(c.kids.size)} part${c.kids.size === 1 ? '' : 's'}</small>`, c, intFmt(c.invs.size)));
+      if (!open.has(c.key)) return;
+      sorted(c.kids).forEach(pn => {
+        rows.push(row(1, pn.key, `<span class="lv">Part</span><span class="t">${esc(pn.label)}</span><small>${esc(pn.sub)}</small>`, pn, intFmt(pn.invs.size)));
+        if (!open.has(pn.key)) return;
+        [...pn.kids.values()].sort((a, b) => b.ym.localeCompare(a.ym)).forEach(m => {
+          rows.push(row(2, m.key, `<span class="t">${esc(m.label)}</span>`, m, intFmt(m.invs.size)));
+          if (!open.has(m.key)) return;
+          m.items.slice().sort((a, b) => D.items[b][1].localeCompare(D.items[a][1]) || String(D.items[a][0]).localeCompare(String(D.items[b][0]), undefined, { numeric: true }))
+            .forEach(i => {
+              const it = D.items[i], k = 'i' + i, n = { rev: it[6], cost: it[7], qty: it[5] };
+              let tags = '';
+              if (it[6] > 0 && it[7] === 0) tags += '<span class="tag warn">no cost</span>';
+              if (it[6] === 0 && it[7] > 0) tags += '<span class="tag err">no charge</span>';
+              if (it[6] < 0) tags += '<span class="tag err">credit</span>';
+              if (it[8] && it[8] !== 'CAD') tags += `<span class="tag cur">${esc(it[8])}</span>`;
+              rows.push(row(3, k, `<span class="t">Invoice ${esc(it[0])}</span><small>seq ${esc(it[2])} · ${esc(shortDate(it[1]))}</small>${tags}`, n, ''));
+              if (open.has(k)) rows.push(`<tr class="det"><td colspan="7">${components(i)}</td></tr>`);
+            });
+        });
+      });
+    });
+
+    h += `<div class="wrap"><table class="tree"><thead><tr><th>Product code / part / month / invoice</th><th>Invoices</th><th>Qty</th><th>Revenue</th><th>Cost</th><th>Margin</th><th>Margin %</th></tr></thead>
+      <tbody id="tbody">${rows.join('')}</tbody>
+      <tfoot><tr><td>Total</td>${cells(totals, intFmt(totals.invs.size))}</tr></tfoot></table></div>
+      <p class="foot">Revenue is each sold line’s total in CAD after discounts. Cost is the line’s own cost plus every component under it,
+        including components inside components. Margin % = (revenue − cost) ÷ revenue. A line whose parent sequence is missing from its invoice is counted as a sold line.</p>`;
+    $('result').innerHTML = h;
+    wireTools();
+  }
+
+  function components(i) {
+    const it = D.items[i], list = compsOf[i], part = D.parts[it[4]];
+    const compCost = list.reduce((s, ci) => s + D.comps[ci][6], 0), own = it[7] - compCost;
+    const anyRev = list.some(ci => D.comps[ci][7] !== 0);
+    const r = [`<tr class="self"><td>${esc(it[2])}</td><td>${esc(part[0])}</td><td class="d">${esc(part[1])}</td><td>${esc(D.codes[it[3]])}</td><td class="r">${qtyFmt(it[5])}</td><td class="r${Math.abs(own) < 0.005 ? ' zero' : ''}">${money(own)}</td>${anyRev ? `<td class="r">${money(it[6] - list.reduce((s, ci) => s + D.comps[ci][7], 0))}</td>` : ''}</tr>`];
+    list.forEach(ci => {
+      const c = D.comps[ci], cp = D.parts[c[4]];
+      r.push(`<tr><td>${esc(c[1])}</td><td><span class="ind">${'&nbsp;&nbsp;&nbsp;'.repeat(c[2] - 1)}└&nbsp;</span>${esc(cp[0])}</td><td class="d">${esc(cp[1])}</td><td>${esc(D.codes[c[3]])}</td>` +
+        `<td class="r">${qtyFmt(c[5])}</td><td class="r${c[6] === 0 ? ' zero' : ''}">${money(c[6])}</td>${anyRev ? `<td class="r">${c[7] ? money(c[7]) : ''}</td>` : ''}</tr>`);
+    });
+    r.push(`<tr class="sum"><td colspan="5">Total cost of sequence ${esc(it[2])}${list.length ? ' (' + list.length + ' component line' + (list.length === 1 ? '' : 's') + ')' : ''}</td><td class="r">${money(it[7])}</td>${anyRev ? `<td class="r">${money(it[6])}</td>` : ''}</tr>`);
+    return `<div class="comp"><table class="ctab"><thead><tr><th>Seq</th><th>Part number</th><th>Description</th><th>Product code</th><th class="r">Qty</th><th class="r">Cost</th>${anyRev ? '<th class="r">Revenue</th>' : ''}</tr></thead><tbody>${r.join('')}</tbody></table></div>`;
+  }
+
+  function wireTools() {
+    const tb = $('tbody');
+    if (tb) tb.addEventListener('click', e => {
+      const b = e.target.closest('.exp'); if (!b) return;
+      const k = b.dataset.k; open.has(k) ? open.delete(k) : open.add(k);
+      render();
+      const again = document.querySelector(`.exp[data-k="${CSS.escape(k)}"]`); if (again) again.focus({ preventScroll: true });
+    });
+    $('collapseBtn').addEventListener('click', () => { open.clear(); render(); });
+    $('csvBtn').addEventListener('click', downloadCsv);
+  }
+
+  function downloadCsv() {
+    const out = [['Product code', 'Part number', 'Description', 'Month', 'Invoice', 'Sequence', 'Invoice date', 'Currency', 'Qty', 'Revenue (CAD)', 'Cost (CAD)', 'Margin (CAD)', 'Margin %']];
+    sorted(tree).forEach(c => sorted(c.kids).forEach(p => [...p.kids.values()].sort((a, b) => b.ym.localeCompare(a.ym)).forEach(m => m.items.forEach(i => {
+      const it = D.items[i], pc = pctOf({ rev: it[6], cost: it[7] });
+      out.push([c.label, p.label, p.sub, m.ym, it[0], it[2], it[1], it[8], it[5], it[6].toFixed(2), it[7].toFixed(2), (it[6] - it[7]).toFixed(2), pc == null ? '' : pc.toFixed(1)]);
+    }))));
+    const csv = out.map(r => r.map(v => { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+    const [f, t] = range(); a.download = 'margin-detail_' + (period === 'all' ? 'all' : f + '_to_' + t) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  // ---------- Sign-in, theme ----------
+  function showLogin() {
+    token = null; store.del('md_token');
+    $('app').classList.add('hidden'); $('login').classList.remove('hidden'); $('u').focus();
+  }
+  function showApp() { $('login').classList.add('hidden'); $('app').classList.remove('hidden'); load(); }
+
+  $('loginForm').addEventListener('submit', async e => {
+    e.preventDefault(); $('loginErr').textContent = ''; $('loginBtn').disabled = true;
+    try {
+      const r = await api({ action: 'login', username: $('u').value, password: $('p').value });
+      if (!r.ok) { $('loginErr').textContent = r.error === 'locked' ? 'Too many attempts. Try again in 15 minutes.' : 'That username or password is not right.'; return; }
+      token = r.token; store.set('md_token', token); $('p').value = ''; showApp();
+    } catch (err) { if (err.message !== 'auth') $('loginErr').textContent = err.message; }
+    finally { $('loginBtn').disabled = false; }
+  });
+  $('logoutBtn').addEventListener('click', () => { if (token) api({ action: 'logout', token }).catch(() => {}); showLogin(); });
+  $('refreshBtn').addEventListener('click', () => { if (token) load(); });
+
+  function isDark() { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+  function paintTheme() { document.body.classList.toggle('is-dark', isDark()); }
+  $('themeBtn').addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('md_theme', next); } catch (e) {}
+    paintTheme();
+  });
+  paintTheme();
+
+  if (token) showApp(); else showLogin();
+})();
+</script>
+</body>
+</html>

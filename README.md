@@ -7,6 +7,7 @@ One site that holds the internal Armodilo tools. Each tool lives in its own fold
 | `sales-revenue/` | Sales Revenue (shareholder dashboard) | `salesrevenue` repo |
 | `monthly-summary/` | Monthly Summary | `monthlysummary` repo |
 | `product-allocation/` | Product Allocation | `productallocation` repo |
+| `margin-detail/` | Margin Detail | built here; backend in `margin-detail/apps-script/Code.gs` |
 | `ci-builder/` | Commercial Invoice Builder | `armo-ci-builder` repo |
 
 `index.html` is the home page with the sign-in, and `nav.js` is the dark bar at the top of every page.
