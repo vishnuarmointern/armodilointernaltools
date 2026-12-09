@@ -10,7 +10,7 @@
 (function () {
   var TOOLS = [
     { dir: 'sales-revenue',      name: 'Sales Revenue',      key: 'armo_token' },
-    { dir: 'monthly-summary',    name: 'Monthly Summary',    key: 'ms_token' },
+    { dir: 'monthly-summary',    name: 'Orders Received Summary', key: 'ms_token' },
     { dir: 'product-allocation', name: 'Product Allocation', key: 'kt_token' },
     { dir: 'margin-detail',      name: 'Margin Detail',      key: 'md_token' },
     { dir: 'ci-builder',         name: 'Invoice Builder' }
