@@ -108,20 +108,21 @@
 
   /* ---------- Tree table ---------- */
   .wrap { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); overflow: auto; max-height: calc(100vh - 140px); }
-  table.tree { width: 100%; border-collapse: collapse; min-width: 860px; }
+  table.tree { width: 100%; border-collapse: collapse; }
   .tree th, .tree td { padding: 9px 14px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .tree th:first-child, .tree td:first-child { text-align: left; }
   .tree thead th { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line);
                    background: var(--paper); position: sticky; top: 0; z-index: 2; }
   .tree tbody td { border-bottom: 1px solid var(--line-2); }
   .tree tbody tr:hover > td { background: var(--hover); }
-  .tree td.nm { padding: 0; width: 38%; }
+  .tree td.nm { padding: 0; width: 44%; max-width: 0; }
+  .tree thead th:first-child { max-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .exp { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 14px; cursor: pointer; min-width: 0; }
   .exp:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .exp .chev { width: 14px; height: 14px; flex: none; color: var(--muted); transition: transform .15s; }
   .exp[aria-expanded="true"] .chev { transform: rotate(90deg); color: var(--accent-ink); }
-  .exp .t { overflow: hidden; text-overflow: ellipsis; }
-  .exp small { color: var(--muted); font-weight: 400; margin-left: 2px; overflow: hidden; text-overflow: ellipsis; }
+  .exp .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; min-width: 0; }
+  .exp small { color: var(--muted); font-weight: 400; margin-left: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 0; min-width: 0; }
   .lv { font-size: 9.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border-radius: 5px; padding: 2px 5px; flex: none; }
   tr.l0 > td { background: var(--paper); }
   tr.l0 .exp { font-weight: 700; font-size: 14.5px; }
@@ -134,12 +135,26 @@
   tr.l3 > td { background: var(--row); font-size: 13px; }
   tr.open.l0 > td { background: var(--accent-soft); }
   .tree td.mg-neg { color: var(--err); }
-  td.mp { width: 170px; }
+  td.mp { width: 160px; }
   .mpw { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
   .mpw b { min-width: 56px; text-align: right; font-weight: 600; }
   .bar { width: 80px; height: 7px; border-radius: 99px; background: var(--bar-track); overflow: hidden; flex: none; }
   .bar i { display: block; height: 100%; background: var(--bar); border-radius: 99px; }
   .bar.neg i { background: var(--err); }
+  /* Narrow screens: Margin % stays first and visible; less important columns drop out instead of scrolling sideways */
+  @media (max-width: 1100px) { .tree .opt { display: none; } td.mp { width: 120px; } .bar { width: 50px; } }
+  @media (max-width: 900px) { .tree .opt2 { display: none; } }
+  @media (max-width: 760px) {
+    .tree th, .tree td { padding-left: 8px; padding-right: 8px; }
+    td.mp { width: 96px; } .bar { width: 36px; } .mpw { gap: 6px; } .mpw b { min-width: 0; }
+    tr.l1 .exp { padding-left: 20px; } tr.l2 .exp { padding-left: 32px; } tr.l3 .exp { padding-left: 44px; }
+    .lv { display: none; }
+  }
+  @media (max-width: 480px) {
+    .tree .opt3, .tree .mpw .bar, .exp small, .tag.cur { display: none; }
+    .tree td.nm { width: 60%; }
+    .tree td.mp, .tree th:nth-child(2) { width: auto; }
+  }
   .tag { font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-radius: 5px; padding: 1px 6px; margin-left: 6px; flex: none; }
   .tag.warn { color: var(--warn); background: var(--warn-soft); }
   .tag.err { color: var(--err); background: var(--err-soft); }
@@ -150,7 +165,8 @@
   /* Components under one sold item */
   tr.det > td { padding: 2px 14px 14px 78px; background: var(--row); text-align: left; white-space: normal; }
   @media (max-width: 1100px) { tr.det > td { padding-left: 24px; } }
-  .comp { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+  .comp { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; width: 0; min-width: 100%; }
+  @media (max-width: 760px) { .ctab .pc { display: none; } .ctab th, .ctab td { padding-left: 8px; padding-right: 8px; } }
   table.ctab { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   .ctab th, .ctab td { padding: 7px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line-2); }
   .ctab th { font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--accent-soft); }
@@ -361,6 +377,8 @@
   $('q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(() => { q = $('q').value; update(); }, 160); });
   $('sortSel').value = sort;
   $('sortSel').addEventListener('change', () => { sort = $('sortSel').value; store.set('md_sort', sort); render(); });
+  let wide = innerWidth > 1100;   // amounts drop their cents on narrow screens, so redraw when that changes
+  addEventListener('resize', () => { if ((innerWidth > 1100) !== wide) { wide = !wide; render(); } });
 
   // ---------- Build the tree: product code → part number → month → invoice line ----------
   const node = (key, extra) => Object.assign({ key, rev: 0, cost: 0, qty: 0, n: 0, invs: new Set(), kids: new Map() }, extra);
@@ -409,10 +427,10 @@
   }
 
   function cells(n, invCol) {
-    const mg = n.rev - n.cost, p = pctOf(n), w = p == null ? 0 : Math.min(100, Math.abs(p));
-    return `<td>${invCol}</td><td>${qtyFmt(n.qty)}</td><td>${money(n.rev)}</td><td>${money(n.cost)}</td>` +
-      `<td class="${mg < 0 ? 'mg-neg' : ''}">${money(mg)}</td>` +
-      `<td class="mp${p != null && p < 0 ? ' mg-neg' : ''}"><div class="mpw"><b>${pctFmt(p)}</b><span class="bar${p != null && p < 0 ? ' neg' : ''}"><i style="width:${w.toFixed(1)}%"></i></span></div></td>`;
+    const mg = n.rev - n.cost, p = pctOf(n), w = p == null ? 0 : Math.min(100, Math.abs(p)), dp = innerWidth <= 1100 ? 0 : 2;
+    return `<td class="mp${p != null && p < 0 ? ' mg-neg' : ''}"><div class="mpw"><b>${pctFmt(p)}</b><span class="bar${p != null && p < 0 ? ' neg' : ''}"><i style="width:${w.toFixed(1)}%"></i></span></div></td>` +
+      `<td class="opt3">${money(n.rev, dp)}</td><td>${money(n.cost, dp)}</td><td class="opt2${mg < 0 ? ' mg-neg' : ''}">${money(mg, dp)}</td>` +
+      `<td class="opt">${qtyFmt(n.qty)}</td><td class="opt">${invCol}</td>`;
   }
   function row(level, key, inner, n, invCol) {
     const isOpen = open.has(key);
@@ -468,7 +486,7 @@
       });
     });
 
-    h += `<div class="wrap"><table class="tree"><thead><tr><th>Product code / part / month / invoice</th><th>Invoices</th><th>Qty</th><th>Revenue</th><th>Cost</th><th>Margin</th><th>Margin %</th></tr></thead>
+    h += `<div class="wrap"><table class="tree"><thead><tr><th>Product code / part / month / invoice</th><th>Margin %</th><th class="opt3">Revenue</th><th>Cost</th><th class="opt2">Margin</th><th class="opt">Qty</th><th class="opt">Invoices</th></tr></thead>
       <tbody id="tbody">${rows.join('')}</tbody>
       <tfoot><tr><td>Total</td>${cells(totals, intFmt(totals.invs.size))}</tr></tfoot></table></div>
       <p class="foot">Revenue is each sold line’s total in CAD after discounts. Cost is the line’s own cost plus every component under it,
@@ -481,14 +499,14 @@
     const it = D.items[i], list = compsOf[i], part = D.parts[it[4]];
     const compCost = list.reduce((s, ci) => s + D.comps[ci][6], 0), own = it[7] - compCost;
     const anyRev = list.some(ci => D.comps[ci][7] !== 0);
-    const r = [`<tr class="self"><td>${esc(it[2])}</td><td>${esc(part[0])}</td><td class="d">${esc(part[1])}</td><td>${esc(D.codes[it[3]])}</td><td class="r">${qtyFmt(it[5])}</td><td class="r${Math.abs(own) < 0.005 ? ' zero' : ''}">${money(own)}</td>${anyRev ? `<td class="r">${money(it[6] - list.reduce((s, ci) => s + D.comps[ci][7], 0))}</td>` : ''}</tr>`];
+    const r = [`<tr class="self"><td>${esc(it[2])}</td><td>${esc(part[0])}</td><td class="d">${esc(part[1])}</td><td class="pc">${esc(D.codes[it[3]])}</td><td class="r">${qtyFmt(it[5])}</td><td class="r${Math.abs(own) < 0.005 ? ' zero' : ''}">${money(own)}</td>${anyRev ? `<td class="r">${money(it[6] - list.reduce((s, ci) => s + D.comps[ci][7], 0))}</td>` : ''}</tr>`];
     list.forEach(ci => {
       const c = D.comps[ci], cp = D.parts[c[4]];
-      r.push(`<tr><td>${esc(c[1])}</td><td><span class="ind">${'&nbsp;&nbsp;&nbsp;'.repeat(c[2] - 1)}└&nbsp;</span>${esc(cp[0])}</td><td class="d">${esc(cp[1])}</td><td>${esc(D.codes[c[3]])}</td>` +
+      r.push(`<tr><td>${esc(c[1])}</td><td><span class="ind">${'&nbsp;&nbsp;&nbsp;'.repeat(c[2] - 1)}└&nbsp;</span>${esc(cp[0])}</td><td class="d">${esc(cp[1])}</td><td class="pc">${esc(D.codes[c[3]])}</td>` +
         `<td class="r">${qtyFmt(c[5])}</td><td class="r${c[6] === 0 ? ' zero' : ''}">${money(c[6])}</td>${anyRev ? `<td class="r">${c[7] ? money(c[7]) : ''}</td>` : ''}</tr>`);
     });
     r.push(`<tr class="sum"><td colspan="5">Total cost of sequence ${esc(it[2])}${list.length ? ' (' + list.length + ' component line' + (list.length === 1 ? '' : 's') + ')' : ''}</td><td class="r">${money(it[7])}</td>${anyRev ? `<td class="r">${money(it[6])}</td>` : ''}</tr>`);
-    return `<div class="comp"><table class="ctab"><thead><tr><th>Seq</th><th>Part number</th><th>Description</th><th>Product code</th><th class="r">Qty</th><th class="r">Cost</th>${anyRev ? '<th class="r">Revenue</th>' : ''}</tr></thead><tbody>${r.join('')}</tbody></table></div>`;
+    return `<div class="comp"><table class="ctab"><thead><tr><th>Seq</th><th>Part number</th><th>Description</th><th class="pc">Product code</th><th class="r">Qty</th><th class="r">Cost</th>${anyRev ? '<th class="r">Revenue</th>' : ''}</tr></thead><tbody>${r.join('')}</tbody></table></div>`;
   }
 
   function wireTools() {

@@ -5,7 +5,7 @@ One site that holds the internal Armodilo tools. Each tool lives in its own fold
 | Folder | Tool | Came from |
 | --- | --- | --- |
 | `sales-revenue/` | Sales Revenue (shareholder dashboard) | `salesrevenue` repo |
-| `monthly-summary/` | Monthly Summary | `monthlysummary` repo |
+| `monthly-summary/` | Orders Received Summary | `monthlysummary` repo |
 | `product-allocation/` | Product Allocation | `productallocation` repo |
 | `margin-detail/` | Margin Detail | built here; backend in `margin-detail/apps-script/Code.gs` |
 | `ci-builder/` | Commercial Invoice Builder | `armo-ci-builder` repo |
