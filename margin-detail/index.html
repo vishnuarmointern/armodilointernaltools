@@ -238,7 +238,7 @@
   <main>
     <section class="controls" aria-labelledby="title">
       <h1 id="title">Margin by product</h1>
-      <p class="sub">Open a product code to see its part numbers, a part number to see its months, and a month to see each invoice.
+      <p class="sub">Open a sales department to see its part numbers, a part number to see its months, and a month to see each invoice.
         Open an invoice line to see the components that make up its cost.</p>
       <div class="crow" role="group" aria-label="Period">
         <span class="lbl">Period</span>
@@ -253,7 +253,7 @@
       </div>
       <div class="crow">
         <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input id="q" type="search" placeholder="Part number, description, product code or invoice" aria-label="Search" autocomplete="off" spellcheck="false"></label>
+          <input id="q" type="search" placeholder="Part number, description, sales department or invoice" aria-label="Search" autocomplete="off" spellcheck="false"></label>
         <span class="lbl">Sort</span>
         <select class="s" id="sortSel" aria-label="Sort by">
           <option value="rev">Highest revenue</option>
@@ -380,7 +380,7 @@
   let wide = innerWidth > 1100;   // amounts drop their cents on narrow screens, so redraw when that changes
   addEventListener('resize', () => { if ((innerWidth > 1100) !== wide) { wide = !wide; render(); } });
 
-  // ---------- Build the tree: product code → part number → month → invoice line ----------
+  // ---------- Build the tree: sales department → part number → month → invoice line ----------
   const node = (key, extra) => Object.assign({ key, rev: 0, cost: 0, qty: 0, n: 0, invs: new Set(), kids: new Map() }, extra);
   function add(n, it) { n.rev += it[6]; n.cost += it[7]; n.qty += it[5]; n.n++; n.invs.add(it[0]); }
 
@@ -453,7 +453,7 @@
     if (totals.noCharge) notes.push(intFmt(totals.noCharge) + ' line' + (totals.noCharge === 1 ? ' was' : 's were') + ' shipped at no charge but carry cost (tagged <b>no charge</b>).');
     if (notes.length) h += `<div class="note">${notes.join(' ')}</div>`;
 
-    h += `<div class="bar-head"><h2>By product code</h2><span class="meta">${intFmt(tree.size)} product code${tree.size === 1 ? '' : 's'}${q.trim() ? ' matching “' + esc(q.trim()) + '”' : ''}</span>
+    h += `<div class="bar-head"><h2>By sales department</h2><span class="meta">${intFmt(tree.size)} sales department${tree.size === 1 ? '' : 's'}${q.trim() ? ' matching “' + esc(q.trim()) + '”' : ''}</span>
       <div class="tools"><button class="b" id="collapseBtn" type="button">Collapse all</button><button class="b" id="csvBtn" type="button">Download CSV</button></div></div>`;
 
     if (!tree.size) {
@@ -463,7 +463,7 @@
 
     const rows = [];
     sorted(tree).forEach(c => {
-      rows.push(row(0, c.key, `<span class="lv">Code</span><span class="t">${esc(c.label)}</span><small>${intFmt(c.kids.size)} part${c.kids.size === 1 ? '' : 's'}</small>`, c, intFmt(c.invs.size)));
+      rows.push(row(0, c.key, `<span class="lv">Dept</span><span class="t">${esc(c.label)}</span><small>${intFmt(c.kids.size)} part${c.kids.size === 1 ? '' : 's'}</small>`, c, intFmt(c.invs.size)));
       if (!open.has(c.key)) return;
       sorted(c.kids).forEach(pn => {
         rows.push(row(1, pn.key, `<span class="lv">Part</span><span class="t">${esc(pn.label)}</span><small>${esc(pn.sub)}</small>`, pn, intFmt(pn.invs.size)));
@@ -486,7 +486,7 @@
       });
     });
 
-    h += `<div class="wrap"><table class="tree"><thead><tr><th>Product code / part / month / invoice</th><th>Margin %</th><th class="opt3">Revenue</th><th>Cost</th><th class="opt2">Margin</th><th class="opt">Qty</th><th class="opt">Invoices</th></tr></thead>
+    h += `<div class="wrap"><table class="tree"><thead><tr><th>Sales Department / part / month / invoice</th><th>Margin %</th><th class="opt3">Revenue</th><th>Cost</th><th class="opt2">Margin</th><th class="opt">Qty</th><th class="opt">Invoices</th></tr></thead>
       <tbody id="tbody">${rows.join('')}</tbody>
       <tfoot><tr><td>Total</td>${cells(totals, intFmt(totals.invs.size))}</tr></tfoot></table></div>
       <p class="foot">Revenue is each sold line’s total in CAD after discounts. Cost is the line’s own cost plus every component under it,
@@ -506,7 +506,7 @@
         `<td class="r">${qtyFmt(c[5])}</td><td class="r${c[6] === 0 ? ' zero' : ''}">${money(c[6])}</td>${anyRev ? `<td class="r">${c[7] ? money(c[7]) : ''}</td>` : ''}</tr>`);
     });
     r.push(`<tr class="sum"><td colspan="5">Total cost of sequence ${esc(it[2])}${list.length ? ' (' + list.length + ' component line' + (list.length === 1 ? '' : 's') + ')' : ''}</td><td class="r">${money(it[7])}</td>${anyRev ? `<td class="r">${money(it[6])}</td>` : ''}</tr>`);
-    return `<div class="comp"><table class="ctab"><thead><tr><th>Seq</th><th>Part number</th><th>Description</th><th class="pc">Product code</th><th class="r">Qty</th><th class="r">Cost</th>${anyRev ? '<th class="r">Revenue</th>' : ''}</tr></thead><tbody>${r.join('')}</tbody></table></div>`;
+    return `<div class="comp"><table class="ctab"><thead><tr><th>Seq</th><th>Part number</th><th>Description</th><th class="pc">Sales Department</th><th class="r">Qty</th><th class="r">Cost</th>${anyRev ? '<th class="r">Revenue</th>' : ''}</tr></thead><tbody>${r.join('')}</tbody></table></div>`;
   }
 
   function wireTools() {
@@ -522,7 +522,7 @@
   }
 
   function downloadCsv() {
-    const out = [['Product code', 'Part number', 'Description', 'Month', 'Invoice', 'Sequence', 'Invoice date', 'Currency', 'Qty', 'Revenue (CAD)', 'Cost (CAD)', 'Margin (CAD)', 'Margin %']];
+    const out = [['Sales Department', 'Part number', 'Description', 'Month', 'Invoice', 'Sequence', 'Invoice date', 'Currency', 'Qty', 'Revenue (CAD)', 'Cost (CAD)', 'Margin (CAD)', 'Margin %']];
     sorted(tree).forEach(c => sorted(c.kids).forEach(p => [...p.kids.values()].sort((a, b) => b.ym.localeCompare(a.ym)).forEach(m => m.items.forEach(i => {
       const it = D.items[i], pc = pctOf({ rev: it[6], cost: it[7] });
       out.push([c.label, p.label, p.sub, m.ym, it[0], it[2], it[1], it[8], it[5], it[6].toFixed(2), it[7].toFixed(2), (it[6] - it[7]).toFixed(2), pc == null ? '' : pc.toFixed(1)]);
