@@ -54,7 +54,7 @@ function doPost(e) {
 
 /* Open the web app address in a browser to check which version is live. */
 function doGet() {
-  return json_({ ok: true, service: 'Armodilo Margin Detail', version: '2026-12-09a',
+  return json_({ ok: true, service: 'Armodilo Margin Detail', version: '2026-12-09b',
                  logins: loginList_().length });
 }
 
@@ -134,6 +134,13 @@ function readAll_() {
   });
   var col = {};
   head.forEach(function (h, i) { if (h && !(h in col)) col[h] = i; });
+  /* The product code column's header was renamed in the sheet (to a second "Invoice No").
+     Find it by name if it is there, else by the repeated header, else as the column after the invoice date. */
+  if (!('product_code' in col)) {
+    var again = head.indexOf('invoice_no', col.invoice_no + 1);
+    if (again > -1) col.product_code = again;
+    else if ('invoice_date' in col && !String(head[col.invoice_date + 1] || 'part').match(/^(part|sequence|parent|description|qty)/)) col.product_code = col.invoice_date + 1;
+  }
   ['invoice_no', 'sequence', 'parent_item', 'invoice_date', 'part_no', 'total_cost_cdn', 'total_item_cdn']
     .forEach(function (h) { if (!(h in col)) throw new Error('The sheet has no "' + h + '" column.'); });
   var get = function (row, h) { return h in col ? row[col[h]] : ''; };
