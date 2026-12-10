@@ -943,8 +943,21 @@
   });
 
   // ---------- Data ----------
+  // WORKAROUND: the Apps Script turns sheet dates into text in a time zone behind the spreadsheet's,
+  // so every date (order dates and PO dates) arrives one day early, e.g. 2026-11-13 in the sheet comes as 2026-11-12.
+  // The script's source could not be recovered, so the day is added back here.
+  // If the Apps Script is ever fixed or replaced, set DATE_SHIFT_DAYS to 0 or dates will be one day late.
+  const DATE_SHIFT_DAYS = 1;
+  const shiftDay = v => {
+    const m = DATE_SHIFT_DAYS && String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return v;
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + DATE_SHIFT_DAYS));
+    return d.toISOString().slice(0, 10);
+  };
+  const fixDates = list => (list || []).map(x => (x && 'date' in x ? Object.assign({}, x, { date: shiftDay(x.date) }) : x));
+
   function applySnapshot(r) {
-    leaves = r.leaves || []; extras = r.extras || []; pos = r.pos || []; sales = r.sales || []; alloc = r.alloc || {};
+    leaves = fixDates(r.leaves); extras = fixDates(r.extras); pos = fixDates(r.pos); sales = fixDates(r.sales); alloc = r.alloc || {};
     inv = r.inv || {}; inv.kits = inv.kits || {}; inv.comps = inv.comps || {}; inv.items = inv.items || {};
     Object.keys(pending).forEach(k => { pending[k] > 0 ? alloc[k] = pending[k] : delete alloc[k]; });
     $('salesWarn').textContent = r.salesError || '';
