@@ -54,7 +54,7 @@ function doPost(e) {
 
 /* Open the web app address in a browser to check which version is live. */
 function doGet() {
-  return json_({ ok: true, service: 'Armodilo Margin Detail', version: '2026-12-09c',
+  return json_({ ok: true, service: 'Armodilo Margin Detail', version: '2026-12-11a',
                  logins: loginList_().length });
 }
 
@@ -138,11 +138,15 @@ function readAll_() {
      Find it by either name, else as the column after the invoice date. */
   if (!('product_code' in col)) {
     if ('sales_department' in col) col.product_code = col.sales_department;
+    else if ('sales_dept' in col) col.product_code = col.sales_dept;
     else if ('invoice_date' in col && !String(head[col.invoice_date + 1] || 'part').match(/^(part|sequence|parent|description|qty)/)) col.product_code = col.invoice_date + 1;
   }
   ['invoice_no', 'sequence', 'parent_item', 'invoice_date', 'part_no', 'total_cost_cdn', 'total_item_cdn']
     .forEach(function (h) { if (!(h in col)) throw new Error('The sheet has no "' + h + '" column.'); });
   var get = function (row, h) { return h in col ? row[col[h]] : ''; };
+  /* Invoice dates are read as the sheet shows them. The cells' underlying date-time values sit just before
+     midnight, so converting them gave the day before (an invoice dated Dec 11 came out as Dec 10). */
+  var shownDates = sh.getRange(1, col.invoice_date + 1, values.length, 1).getDisplayValues();
 
   /* 1. Read every line. */
   var lines = [], at = {};
@@ -152,7 +156,7 @@ function readAll_() {
     if (!inv) continue;
     var line = {
       inv: inv, seq: text_(get(row, 'sequence')), parent: text_(get(row, 'parent_item')),
-      date: dateText_(get(row, 'invoice_date'), tz), code: text_(get(row, 'product_code')),
+      date: dateText_(shownDates[r][0], tz) || dateText_(get(row, 'invoice_date'), tz), code: text_(get(row, 'product_code')),
       part: partNo_(get(row, 'part_no')), desc: text_(get(row, 'description')),
       qty: number_(get(row, 'qty_shipped')), cost: number_(get(row, 'total_cost_cdn')),
       rev: number_(get(row, 'total_item_cdn')), cur: text_(get(row, 'currency')) || 'CAD'
