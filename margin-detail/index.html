@@ -422,8 +422,8 @@
   function update() {
     if (!D) return;
     syncPeriodUI(); build();
-    if (q.trim() && tree.size <= 6) tree.forEach(c => { open.add(c.key); if (c.kids.size <= 4) c.kids.forEach(p => open.add(p.key)); });
-    render();
+    render();   // search results start collapsed; open the rows you want
+
   }
 
   function cells(n, invCol) {
